@@ -18,7 +18,8 @@ except ImportError:  # the loft is optional
 def why(exc):
     """A short, safe reason (never the message itself: it can contain the host)."""
     m = str(exc).lower()
-    for key, words in (("password", ("password authentication", "authentication failed")),
+    for key, words in (("startup option", ("unsupported startup parameter",)),
+                       ("password", ("password authentication", "authentication failed")),
                        ("tenant", ("tenant or user not found", "tenant")),
                        ("dns", ("resolve host", "name or service not known", "nodename")),
                        ("timeout", ("timeout", "timed out")),
@@ -46,9 +47,11 @@ class Loft:
             print("loft: psycopg not installed", file=sys.stderr)
             return None
         try:
-            # prepare_threshold=None keeps it friendly with connection poolers
-            conn = psycopg.connect(url, connect_timeout=10, prepare_threshold=None,
-                                   options="-c statement_timeout=30000")
+            # prepare_threshold=None keeps it friendly with connection poolers. Poolers such as
+            # Neon's (-pooler hosts) refuse startup options, so there the time limit comes from
+            # the role instead (alter role ... set statement_timeout = '30s').
+            extra = {} if "-pooler." in url else {"options": "-c statement_timeout=30000"}
+            conn = psycopg.connect(url, connect_timeout=10, prepare_threshold=None, **extra)
             Loft.last_problem = None
             return cls(conn)
         except Exception as exc:  # never print the message: it can contain the host
