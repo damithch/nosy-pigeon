@@ -112,15 +112,20 @@ class Loft:
             return False
 
     def peck(self, fp, who, verdict):
+        """Done or Pass (see loft/006_perch_hands.sql). False if the crumb isn't in the loft."""
         with self.conn.transaction(), self.conn.cursor() as cur:
-            cur.execute("""insert into pigeon.pecks (fp, who, verdict)
-                           select %s, %s, %s where exists (select 1 from pigeon.crumbs where fp = %s)
-                           on conflict (fp, who) do update set verdict = excluded.verdict, at = now()""",
-                        (fp, who, verdict, fp))
+            cur.execute("select pigeon.peck(%s, %s, %s)", (fp, who, verdict))
+            return bool(cur.fetchone()[0])
 
     def unpeck(self, fp, who):
         with self.conn.transaction(), self.conn.cursor() as cur:
-            cur.execute("delete from pigeon.pecks where fp = %s and who = %s", (fp, who))
+            cur.execute("select pigeon.unpeck(%s, %s)", (fp, who))
+
+    def set_status(self, fp, who, status):
+        """interview | offer | rejected | applied | waiting. The status now stored, or None."""
+        with self.conn.transaction(), self.conn.cursor() as cur:
+            cur.execute("select pigeon.set_status(%s, %s, %s)", (fp, who, status))
+            return cur.fetchone()[0]
 
     # ---- applications: what a perch went for, summarised for later ----
 

@@ -769,7 +769,10 @@ def peck_buttons(fp, cfg):
 
 def peck_status(fp, verdict, cfg, when):
     words = {**DEFAULT_BUTTONS, **(cfg.get("buttons") or {})}
-    return {"inline_keyboard": [[{"text": f"{words[verdict]} · {when}  (tap to undo)", "callback_data": f"u:{fp}"}]]}
+    rows = [[{"text": f"{words[verdict]} · {when}  (tap to undo)", "callback_data": f"u:{fp}"}]]
+    if verdict == "done":   # same as coo: how did it go?
+        rows.append([{"text": w, "callback_data": f"s:{k}:{fp}"} for k, w in STATUS_WORDS.items()])
+    return {"inline_keyboard": rows}
 
 
 def tg(token, method, **body):
@@ -801,22 +804,35 @@ def collect_pecks(cfg):
             q = u.get("callback_query")
             if not q or ":" not in (q.get("data") or ""):
                 continue
-            kind, fp = q["data"].split(":", 1)
+            bits = q["data"].split(":")
+            kind, fp = bits[0], bits[-1]
             msg = q.get("message") or {}
             chat_id = str((msg.get("chat") or {}).get("id", ""))
             who = people.get(chat_id) or (q.get("from") or {}).get("first_name") or chat_id
+            markup = None
             if kind == "u":
                 loft.unpeck(fp, who)
                 markup, note = peck_buttons(fp, cfg), "Undone"
+            elif kind == "s" and len(bits) == 3:   # how an application went (same codes as coo)
+                code = bits[1]
+                status = {"i": "interview", "o": "offer", "r": "rejected", "w": "waiting"}.get(code)
+                if not status:
+                    continue
+                now_status = loft.set_status(fp, who, status)
+                note = ("Not in your applications" if now_status is None else
+                        "OK. I'll ask again in a while." if status == "waiting" else
+                        "Back to applied" if now_status == "applied" else f"Marked: {now_status}")
             else:
                 verdict = next((v for v in VERDICTS if v[0] == kind), None)
                 if not verdict:
                     continue
                 at = datetime.now(timezone.utc)  # taps carry no time; this is within 5 min of it
-                loft.peck(fp, who, verdict)
-                markup = peck_status(fp, verdict, cfg, (at + LOCAL_TZ).strftime("%a %d %b, %I:%M %p"))
-                note = "Saved"
-            if msg:
+                if loft.peck(fp, who, verdict):
+                    markup = peck_status(fp, verdict, cfg, (at + LOCAL_TZ).strftime("%a %d %b, %I:%M %p"))
+                    note = "Saved"
+                else:
+                    note = "Not found in the loft"
+            if msg and markup:
                 tg(token, "editMessageReplyMarkup", chat_id=chat_id, message_id=msg["message_id"],
                    reply_markup=markup)
             tg(token, "answerCallbackQuery", callback_query_id=q["id"], text=note)  # may have expired: fine
