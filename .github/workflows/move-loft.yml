@@ -31,6 +31,9 @@ jobs:
           src_host=$(echo "$SRC" | sed -E 's#.*@([^:/]+).*#\1#'); dst_host=$(echo "$DST" | sed -E 's#.*@([^:/]+).*#\1#')
           [ "$src_host" != "$dst_host" ] || { echo "::error::old and new loft are the same database; refusing to copy"; exit 1; }
           case "$dst_host" in *neon.tech) ;; *) echo "::error::NEW_PIGEON_DB_URL is not a Neon database"; exit 1;; esac
+          who=$(docker run --rm postgres:17 psql "$DST" -tAc "select current_user || ' ' || (current_user = (select tableowner from pg_tables where schemaname = 'pigeon' and tablename = 'windows'))")
+          echo "new loft login: ${who% *}"
+          [ "${who#* }" = "t" ] || { echo "::error::NEW_PIGEON_DB_URL logs in as ${who% *}, which doesn't own the pigeon tables. Use the neondb_owner connection string."; exit 1; }
 
       - name: Copy rows
         run: |
