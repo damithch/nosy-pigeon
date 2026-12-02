@@ -15,14 +15,14 @@
    "sent": 5
   },
   "2026-12-02": {
-   "checks": 843,
+   "checks": 849,
    "errors": 6,
    "new": 24,
-   "runs": 163,
+   "runs": 164,
    "sent": 6
   }
  },
- "loft": "write InsufficientPrivilege",
+ "loft": "ok",
  "reported": "2026-12-01",
  "src": {
   "0095211675165623581f": {
