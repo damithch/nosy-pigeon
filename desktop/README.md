@@ -12,7 +12,17 @@ Built with [Tauri 2](https://tauri.app): a small Rust backend and a plain HTML/J
 
 ## Run it
 
-You need **Node.js 18+** and **Rust** (install from https://rustup.rs). On Linux you also need the WebKitGTK libraries:
+You need **Node.js 18+** and **Rust** (install from https://rustup.rs).
+
+**Windows** also needs Microsoft's C++ Build Tools (Rust uses their linker). Without them the build fails with `link.exe not found`:
+
+```powershell
+winget install Microsoft.VisualStudio.2022.BuildTools --override "--wait --passive --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+```
+
+Then open a new terminal. (WebView2 is already part of Windows 10/11.)
+
+**Linux** also needs the WebKitGTK libraries:
 
 ```bash
 sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libxss-dev
