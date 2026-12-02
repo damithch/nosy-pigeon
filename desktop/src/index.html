@@ -1,0 +1,28 @@
+<!doctype html>
+<!--
+  The page that fills the transparent window. It's an ordinary web page,
+  but the OS's built-in browser engine shows it as a desktop window
+  instead of a browser tab.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nosy Pigeon</title>
+    <style>
+      /* Everything transparent, so only what we draw shows up on screen. */
+      html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+      canvas { display: block; width: 100vw; height: 100vh; }
+      #demo {
+        position: fixed; top: 12px; left: 12px; display: none;
+        font: 13px system-ui, sans-serif; color: #333;
+        background: #fff9; padding: 6px 10px; border-radius: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <!-- Only shown when opened in a normal browser (no Rust backend). -->
+    <div id="demo">Demo mode: press 1 = focused, 2 = distracted, 3 = idle</div>
+    <script type="module" src="pigeon.js"></script>
+  </body>
+</html>

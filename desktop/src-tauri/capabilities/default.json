@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "What the pigeon's web page is allowed to do. Tauri blocks everything that isn't listed here.",
+  "windows": ["pigeon"],
+  "permissions": ["core:default"]
+}

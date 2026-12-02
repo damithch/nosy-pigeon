@@ -1,0 +1,23 @@
+# Cargo.toml is Rust's version of package.json: it names the app and
+# lists the libraries ("crates") the backend uses.
+
+[package]
+name = "nosy-pigeon-desktop"
+version = "0.1.0"
+edition = "2021"
+
+# Runs once at compile time (see build.rs). It reads tauri.conf.json
+# and bakes the settings and icons into the program.
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# The desktop framework itself: windows, events and the bridge to JS.
+# "macos-private-api" is required for transparent windows on macOS.
+tauri = { version = "2", features = ["macos-private-api"] }
+# Turns Rust structs into JSON so JavaScript can read them.
+serde = { version = "1", features = ["derive"] }
+# Asks the OS: "how long since the last keypress or mouse move?"
+user-idle = "0.6"
+# Asks the OS: "which window is in front right now, and what is its title?"
+active-win-pos-rs = "0.9"
