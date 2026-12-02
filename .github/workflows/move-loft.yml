@@ -1,0 +1,56 @@
+name: Move the loft to Neon (one-off)
+
+# Copies every row of the pigeon schema from the old loft (PIGEON_DB_URL, Supabase)
+# into the new one (NEW_PIGEON_DB_URL, Neon). The new loft's tables must already exist
+# (loft/001-006). Safe to re-run: the new loft is emptied first. Logs show counts only.
+on:
+  push:
+    branches: [claude/happy-knuth-6ztxes]
+    paths: [.github/workflows/move-loft.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pigeon    # never while a flight is writing
+  cancel-in-progress: false
+
+jobs:
+  move:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SRC: ${{ secrets.PIGEON_DB_URL }}
+      DST: ${{ secrets.NEW_PIGEON_DB_URL }}
+    steps:
+      - name: Check the two lofts
+        run: |
+          [ -n "$SRC" ] || { echo "::error::PIGEON_DB_URL secret is missing"; exit 1; }
+          [ -n "$DST" ] || { echo "::error::NEW_PIGEON_DB_URL secret is missing (add the Neon connection string)"; exit 1; }
+          src_host=$(echo "$SRC" | sed -E 's#.*@([^:/]+).*#\1#'); dst_host=$(echo "$DST" | sed -E 's#.*@([^:/]+).*#\1#')
+          [ "$src_host" != "$dst_host" ] || { echo "::error::old and new loft are the same database; refusing to copy"; exit 1; }
+          case "$dst_host" in *neon.tech) ;; *) echo "::error::NEW_PIGEON_DB_URL is not a Neon database"; exit 1;; esac
+
+      - name: Copy rows
+        run: |
+          DST=$(echo "$DST" | sed 's/-pooler\././')   # bulk loads go to the direct (unpooled) endpoint
+          pg() { docker run --rm -i -e PGCONNECT_TIMEOUT=20 postgres:17 "$@"; }
+          pg pg_dump "$SRC" --data-only --schema=pigeon --no-owner --no-privileges > /tmp/loft.sql
+          echo "dump: $(grep -c '' /tmp/loft.sql) lines"
+          { echo "truncate pigeon.windows, pigeon.flights, pigeon.visits, pigeon.crumbs, pigeon.pecks,"
+            echo "  pigeon.notes, pigeon.nests, pigeon.applications, pigeon.opinions restart identity cascade;"
+            cat /tmp/loft.sql; } | pg psql "$DST" -q -v ON_ERROR_STOP=1 --single-transaction -o /dev/null
+          rm -f /tmp/loft.sql
+
+      - name: Compare row counts
+        run: |
+          q="select string_agg(t || '=' || n, ' ' order by t) from (
+               select 'windows' t, count(*) n from pigeon.windows union all select 'flights', count(*) from pigeon.flights
+               union all select 'visits', count(*) from pigeon.visits union all select 'crumbs', count(*) from pigeon.crumbs
+               union all select 'pecks', count(*) from pigeon.pecks union all select 'notes', count(*) from pigeon.notes
+               union all select 'nests', count(*) from pigeon.nests union all select 'applications', count(*) from pigeon.applications
+               union all select 'opinions', count(*) from pigeon.opinions) x"
+          old=$(docker run --rm postgres:17 psql "$SRC" -tAc "$q"); new=$(docker run --rm postgres:17 psql "$DST" -tAc "$q")
+          echo "old: $old"; echo "new: $new"
+          [ "$old" = "$new" ] && echo "✅ every table matches" || echo "::warning::counts differ (a flight may have written to the old loft meanwhile)"
