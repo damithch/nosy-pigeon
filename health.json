@@ -15,11 +15,11 @@
    "sent": 7
   },
   "2026-12-08": {
-   "checks": 1010,
+   "checks": 1017,
    "errors": 0,
-   "new": 34,
-   "runs": 196,
-   "sent": 10
+   "new": 44,
+   "runs": 197,
+   "sent": 18
   }
  },
  "loft": "ok",
