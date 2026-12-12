@@ -15,10 +15,10 @@
    "sent": 7
   },
   "2026-12-12": {
-   "checks": 655,
-   "errors": 16,
+   "checks": 662,
+   "errors": 17,
    "new": 7,
-   "runs": 127,
+   "runs": 128,
    "sent": 4
   }
  },
@@ -69,7 +69,10 @@
    "why": "JSONDecodeError"
   },
   "4fb5194c6993ad9a3d9e": {
-   "ok": "2026-12-12"
+   "f": 1,
+   "ok": "2026-12-12",
+   "since": "Sat 12 Dec, 03:32 PM",
+   "why": "HTTPError 401"
   },
   "5017b354368213a02ca6": {
    "ok": "2026-12-12"
