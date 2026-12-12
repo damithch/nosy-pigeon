@@ -15,10 +15,10 @@
    "sent": 7
   },
   "2026-12-12": {
-   "checks": 372,
-   "errors": 1,
+   "checks": 377,
+   "errors": 2,
    "new": 5,
-   "runs": 72,
+   "runs": 73,
    "sent": 4
   }
  },
@@ -115,7 +115,11 @@
   "a0dc2fff9bc7b7f7d4cb": {
    "ok": "2026-12-12"
   },
-  "a791293e3c57af37bf89": {},
+  "a791293e3c57af37bf89": {
+   "f": 1,
+   "since": "Sat 12 Dec, 10:56 AM",
+   "why": "HTTPError 401"
+  },
   "a8dd28897698ac28ce80": {
    "ok": "2026-12-12"
   },
