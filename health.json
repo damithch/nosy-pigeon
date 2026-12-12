@@ -15,10 +15,10 @@
    "sent": 7
   },
   "2026-12-12": {
-   "checks": 703,
+   "checks": 707,
    "errors": 18,
    "new": 9,
-   "runs": 136,
+   "runs": 137,
    "sent": 5
   }
  },
@@ -102,11 +102,7 @@
   "861a7bcc19a0ae9bf6b5": {
    "ok": "2026-12-12"
   },
-  "866af4ab02546a53229a": {
-   "f": 3,
-   "since": "Sat 12 Dec, 01:15 PM",
-   "why": "JSONDecodeError"
-  },
+  "866af4ab02546a53229a": {},
   "8c81aa7b2f358d0a366b": {
    "ok": "2026-12-12"
   },
