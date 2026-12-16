@@ -15,10 +15,10 @@
    "sent": 8
   },
   "2026-12-16": {
-   "checks": 496,
-   "errors": 1,
+   "checks": 501,
+   "errors": 2,
    "new": 10,
-   "runs": 96,
+   "runs": 97,
    "sent": 2
   }
  },
@@ -118,7 +118,11 @@
   "a0dc2fff9bc7b7f7d4cb": {
    "ok": "2026-12-16"
   },
-  "a791293e3c57af37bf89": {},
+  "a791293e3c57af37bf89": {
+   "f": 1,
+   "since": "Wed 16 Dec, 12:56 PM",
+   "why": "HTTPError 422"
+  },
   "a8dd28897698ac28ce80": {
    "ok": "2026-12-16"
   },
