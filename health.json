@@ -15,10 +15,10 @@
    "sent": 11
   },
   "2026-12-22": {
-   "checks": 500,
+   "checks": 507,
    "errors": 5,
    "new": 15,
-   "runs": 97,
+   "runs": 98,
    "sent": 5
   }
  },
