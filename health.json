@@ -15,11 +15,11 @@
    "sent": 7
   },
   "2026-12-23": {
-   "checks": 68,
+   "checks": 75,
    "errors": 1,
-   "new": 0,
-   "runs": 13,
-   "sent": 0
+   "new": 3,
+   "runs": 14,
+   "sent": 3
   }
  },
  "loft": "OperationalError",
