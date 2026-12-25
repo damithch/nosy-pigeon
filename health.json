@@ -15,10 +15,10 @@
    "sent": 2
   },
   "2026-12-25": {
-   "checks": 434,
-   "errors": 1,
+   "checks": 439,
+   "errors": 2,
    "new": 2,
-   "runs": 84,
+   "runs": 85,
    "sent": 0
   }
  },
@@ -115,7 +115,11 @@
   "a0dc2fff9bc7b7f7d4cb": {
    "ok": "2026-12-25"
   },
-  "a791293e3c57af37bf89": {},
+  "a791293e3c57af37bf89": {
+   "f": 1,
+   "since": "Fri 25 Dec, 11:56 AM",
+   "why": "ConnectTimeout"
+  },
   "a8dd28897698ac28ce80": {
    "ok": "2026-12-25"
   },
