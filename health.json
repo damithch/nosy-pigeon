@@ -15,14 +15,14 @@
    "sent": 1
   },
   "2026-12-26": {
-   "checks": 711,
+   "checks": 717,
    "errors": 15,
    "new": 20,
-   "runs": 123,
+   "runs": 124,
    "sent": 1
   }
  },
- "loft": "write UndefinedTable",
+ "loft": "write UndefinedColumn",
  "reported": "2026-12-25",
  "src": {
   "0095211675165623581f": {
