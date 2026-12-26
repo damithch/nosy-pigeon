@@ -2,9 +2,10 @@ name: Nosy Pigeon
 
 on:
   schedule:
-    # Every 10 minutes, day and night (UTC; offset from :00 because GitHub delays top-of-hour runs).
+    # Every 10 minutes from 02:04 to 18:54 UTC (about 07:34 to 00:24 Colombo time), resting overnight
+    # so the Neon database can sleep. Offset from :00 because GitHub delays top-of-hour runs.
     # Public repo, so Actions minutes are free.
-    - cron: "4-54/10 * * * *"
+    - cron: "4-54/10 2-18 * * *"
   workflow_dispatch:
     inputs:
       roll_call:
