@@ -15,11 +15,11 @@
    "sent": 0
   },
   "2026-12-28": {
-   "checks": 265,
-   "errors": 36,
-   "new": 0,
-   "runs": 31,
-   "sent": 0
+   "checks": 274,
+   "errors": 39,
+   "new": 1,
+   "runs": 32,
+   "sent": 1
   }
  },
  "loft": "write UndefinedColumn",
@@ -32,7 +32,7 @@
    "ok": "2026-12-28"
   },
   "0709392a3b05e6ef3b53": {
-   "f": 32,
+   "f": 33,
    "since": "Sat 26 Dec, 01:35 PM",
    "w": 1,
    "why": "HTTPError 404"
@@ -81,7 +81,7 @@
    "ok": "2026-12-28"
   },
   "3df661f565257fd95899": {
-   "f": 290,
+   "f": 291,
    "ok": "2026-12-26",
    "since": "Sat 26 Dec, 09:36 PM",
    "w": 1,
@@ -217,7 +217,10 @@
   },
   "e8ffd43ca47c2e4c33c9": {},
   "e9ba6f0f375f779bd960": {
-   "ok": "2026-12-28"
+   "f": 1,
+   "ok": "2026-12-28",
+   "since": "Mon 28 Dec, 07:36 AM",
+   "why": "ReadTimeout"
   },
   "ef3197036f3f70eb0814": {
    "ok": "2026-12-28"
