@@ -15,14 +15,14 @@
    "sent": 8
   },
   "2026-12-29": {
-   "checks": 1255,
-   "errors": 158,
+   "checks": 1265,
+   "errors": 159,
    "new": 27,
-   "runs": 145,
+   "runs": 146,
    "sent": 4
   }
  },
- "loft": "write UndefinedColumn",
+ "loft": "ok",
  "reported": "2026-12-28",
  "src": {
   "0095211675165623581f": {
@@ -203,7 +203,7 @@
    "ok": "2026-12-29"
   },
   "e481067ead536b7ee7bb": {
-   "f": 59,
+   "f": 60,
    "since": "Sat 26 Dec, 02:00 PM",
    "w": 1,
    "why": "HTTPError 404"
