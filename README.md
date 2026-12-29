@@ -88,3 +88,15 @@ python pigeon.py --dry-run --all               # visit every window now, ignorin
 ---
 
 <sub>*Read the Code from top to bottom, one letter at a time.* 🐦</sub>
+
+## Phone push (Loft app)
+
+Every new job also goes as a push notification to phones running the Loft app
+(loft-window `mobile/`), through Expo's push service. Telegram is unchanged.
+
+- Run `loft/007_ears.sql` once. It adds `pigeon.ears` (push tokens) and `pigeon.add_ear` /
+  `pigeon.drop_ear` for the `pigeon_hands` role; the app signs a phone up through Loft.
+- Nothing else to set: no token, no Firebase key here. If you switch on push security in Expo,
+  add an `EXPO_ACCESS_TOKEN` secret.
+- A phone Expo says is gone is dropped; one that fails 20 times in a row is dropped too.
+- `test_coo` in the workflow now also sends the practice coo as a push.

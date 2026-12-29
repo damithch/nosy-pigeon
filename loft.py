@@ -216,6 +216,28 @@ class Loft:
             cols = [d.name for d in cur.description]
             return [dict(zip(cols, r)) for r in cur.fetchall()]
 
+    def ears(self):
+        """Phones that want push alerts: [(token, who, platform)]. Empty if loft/007_ears.sql isn't run yet."""
+        try:
+            with self.conn.transaction(), self.conn.cursor() as cur:
+                cur.execute("select token, who, platform from pigeon.ears order by seen_at desc")
+                return cur.fetchall()
+        except Exception as exc:
+            print(f"push: no ears ({type(exc).__name__})", file=sys.stderr)
+            return []
+
+    def ears_heard(self, ok_tokens, gone_tokens, failed_tokens=()):
+        """After a run: mark tokens that took a push, drop the ones Expo says are gone,
+        and drop a token after 20 failures in a row."""
+        with self.conn.transaction(), self.conn.cursor() as cur:
+            if ok_tokens:
+                cur.execute("update pigeon.ears set last_ok_at = now(), fails = 0 where token = any(%s)", (list(ok_tokens),))
+            if gone_tokens:
+                cur.execute("delete from pigeon.ears where token = any(%s)", (list(gone_tokens),))
+            if failed_tokens:
+                cur.execute("update pigeon.ears set fails = fails + 1 where token = any(%s)", (list(failed_tokens),))
+                cur.execute("delete from pigeon.ears where fails >= 20")
+
     def note(self, key, value=None):
         """Read (value=None) or write a small JSON note."""
         with self.conn.transaction(), self.conn.cursor() as cur:

@@ -7,6 +7,8 @@ as a repo secret) or, locally, from config.json. See config.example.json.
 
 Notifier environment variables (all optional, use at least one):
   TELEGRAM_BOT_TOKEN + TELEGRAM_CHAT_ID
+  (phone push) the Loft phone app's tokens, kept in the loft (loft/007_ears.sql);
+               optional EXPO_ACCESS_TOKEN if push security is switched on in Expo
   DISCORD_WEBHOOK_URL
   WHATSAPP_PHONE + WHATSAPP_APIKEY   (CallMeBot)
 
@@ -1269,7 +1271,9 @@ def practice_coo(cfg):
     loft.record({"practice": ("Practice", "practice")}, {}, [item], {})
     loft.close()
     ok = send_telegram(item, [], "Practice", cfg)
-    print(f"practice coo sent={ok}")
+    pushed = send_push(item, [], "Practice")
+    push_wrap_up()
+    print(f"practice coo sent={ok} push={pushed}")
 
 
 def send_telegram(item, tags, label, cfg=None):
@@ -1318,6 +1322,97 @@ def send_whatsapp(item, tags, label):
     if not ok:
         print(f"  whatsapp: HTTP {r.status_code}", file=sys.stderr)
     return ok
+
+
+# ---------- phone push (the Loft app, through Expo's push service) ----------
+
+EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
+PUSH_CHANNEL = "jobs-coo"      # must match the Android channel the app creates (sound + vibration live there)
+PUSH_SOUND = "coo.wav"         # bundled in the app (mobile/assets/sounds/coo.wav in loft-window)
+_EARS = None                   # tokens, read from the loft once per run
+_EARS_HEARD = {"ok": set(), "gone": set(), "failed": set()}
+
+
+def push_ears():
+    global _EARS
+    if _EARS is None:
+        _EARS = []
+        loft = Loft.open(os.getenv("PIGEON_DB_URL"))
+        if loft:
+            try:
+                _EARS = [t for t, _who, _pf in loft.ears()]
+            finally:
+                loft.close()
+    return _EARS
+
+
+def push_message(item, tags, label):
+    """One alert as an Expo push message (without `to`). Short: a lock screen shows two lines."""
+    st = int(item.get("stars") or item.get("_stars") or 1)
+    where = " · ".join(x for x in (item.get("org"), item.get("place")) if x)
+    bits = [where or label]
+    if item.get("closing"):
+        bits.append(f"closes {item['closing']}")
+    if tags:
+        bits.append(", ".join(tags[:3]))
+    return {
+        "title": f"{'★' * st} {item['title']}"[:180],
+        "body": (" · ".join(bits) + f"\n{label}")[:400],
+        "data": {"fp": item.get("_fp"), "link": item.get("link"), "kind": "job"},
+        "sound": PUSH_SOUND,
+        "channelId": PUSH_CHANNEL,
+        "priority": "high",
+        "categoryId": "job",      # the app's Applied / Skip buttons
+        "ttl": 2 * 86400,
+    }
+
+
+def send_push(item, tags, label):
+    tokens = push_ears()
+    if not tokens:
+        return False
+    msg = push_message(item, tags, label)
+    headers = {"Accept": "application/json", "Content-Type": "application/json"}
+    if os.getenv("EXPO_ACCESS_TOKEN"):
+        headers["Authorization"] = f"Bearer {os.getenv('EXPO_ACCESS_TOKEN')}"
+    sent_any = False
+    for i in range(0, len(tokens), 100):          # Expo takes up to 100 messages per request
+        batch = tokens[i:i + 100]
+        try:
+            r = requests.post(EXPO_PUSH_URL, json=[{**msg, "to": t} for t in batch], headers=headers, timeout=20)
+        except requests.RequestException as exc:
+            print(f"  push: {type(exc).__name__}", file=sys.stderr)
+            _EARS_HEARD["failed"].update(batch)
+            continue
+        if not r.ok:
+            print(f"  push: HTTP {r.status_code}", file=sys.stderr)
+            _EARS_HEARD["failed"].update(batch)
+            continue
+        for token, ticket in zip(batch, (r.json() or {}).get("data") or []):
+            if ticket.get("status") == "ok":
+                sent_any = True
+                _EARS_HEARD["ok"].add(token)
+            elif (ticket.get("details") or {}).get("error") == "DeviceNotRegistered":
+                _EARS_HEARD["gone"].add(token)
+            else:
+                _EARS_HEARD["failed"].add(token)
+                print(f"  push: {(ticket.get('details') or {}).get('error') or 'error'}", file=sys.stderr)
+    return sent_any
+
+
+def push_wrap_up():
+    """Save what Expo said about each phone this run (never prints tokens)."""
+    if not any(_EARS_HEARD.values()):
+        return
+    loft = Loft.open(os.getenv("PIGEON_DB_URL"))
+    if loft:
+        try:
+            loft.ears_heard(_EARS_HEARD["ok"], _EARS_HEARD["gone"], _EARS_HEARD["failed"] - _EARS_HEARD["ok"])
+        except Exception as exc:
+            print(f"push: not saved ({type(exc).__name__})", file=sys.stderr)
+        finally:
+            loft.close()
+    print(f"push: {len(_EARS_HEARD['ok'])} phone(s) reached, {len(_EARS_HEARD['gone'])} gone")
 
 
 # ---------- main ----------
@@ -1429,6 +1524,7 @@ def main():
         ("telegram", os.getenv("TELEGRAM_BOT_TOKEN") and os.getenv("TELEGRAM_CHAT_ID")),
         ("discord", os.getenv("DISCORD_WEBHOOK_URL")),
         ("whatsapp", os.getenv("WHATSAPP_PHONE") and os.getenv("WHATSAPP_APIKEY")),
+        ("push", os.getenv("PIGEON_DB_URL")),   # phones with the Loft app, if any have signed up
     ) if on]
     if not channels and not (args.dry_run or args.seed):
         sys.exit("No notifier configured (see README).")
@@ -1513,7 +1609,8 @@ def main():
             repeats += 1
             continue
         label = labels[item["source"]]
-        if any([send_telegram(item, tags, label, cfg), send_discord(item, tags, label), send_whatsapp(item, tags, label)]):
+        if any([send_telegram(item, tags, label, cfg), send_discord(item, tags, label), send_whatsapp(item, tags, label),
+                send_push(item, tags, label)]):
             new_fps.append(fp)
             sent += 1
             item["_cooed"] = datetime.now(timezone.utc)
@@ -1536,7 +1633,8 @@ def main():
             repeats += 1
             continue
         label = labels[item["source"]]
-        if any([send_telegram(item, [], label, cfg), send_discord(item, [], label), send_whatsapp(item, [], label)]):
+        if any([send_telegram(item, [], label, cfg), send_discord(item, [], label), send_whatsapp(item, [], label),
+                send_push(item, [], label)]):
             sent += 1
             item["_cooed"] = datetime.now(timezone.utc)
             time.sleep(1)
@@ -1564,6 +1662,7 @@ def main():
     if notes:
         print(f"{notes} health note(s)")
     remember(items)
+    push_wrap_up()
     if opinions:
         loft = Loft.open(os.getenv("PIGEON_DB_URL"))
         if loft:
