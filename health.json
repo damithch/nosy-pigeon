@@ -15,11 +15,11 @@
    "sent": 8
   },
   "2026-12-29": {
-   "checks": 1136,
-   "errors": 155,
-   "new": 20,
-   "runs": 131,
-   "sent": 3
+   "checks": 1143,
+   "errors": 156,
+   "new": 24,
+   "runs": 132,
+   "sent": 4
   }
  },
  "loft": "write UndefinedColumn",
@@ -216,7 +216,10 @@
    "ok": "2026-12-29"
   },
   "ef3197036f3f70eb0814": {
-   "ok": "2026-12-29"
+   "f": 1,
+   "ok": "2026-12-29",
+   "since": "Tue 29 Dec, 03:51 PM",
+   "why": "ValueError"
   },
   "f0a887fe132af1dd7353": {
    "ok": "2026-12-29"
