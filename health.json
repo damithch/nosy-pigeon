@@ -15,10 +15,10 @@
    "sent": 8
   },
   "2026-12-31": {
-   "checks": 443,
+   "checks": 451,
    "errors": 55,
-   "new": 3,
-   "runs": 52,
+   "new": 4,
+   "runs": 53,
    "sent": 0
   }
  },
