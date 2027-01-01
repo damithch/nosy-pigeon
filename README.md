@@ -100,3 +100,19 @@ Every new job also goes as a push notification to phones running the Loft app
   add an `EXPO_ACCESS_TOKEN` secret.
 - A phone Expo says is gone is dropped; one that fails 20 times in a row is dropped too.
 - `test_coo` in the workflow now also sends the practice coo as a push.
+
+## CV and cover letter (Paper Heron)
+
+Every job alert that goes out is also queued at Paper Heron, which makes a tailored CV and
+cover letter for it. Loft shows both on the alert, behind its own sign-in.
+
+- Switch it on with a repo secret `LOFT_INTAKE_SECRET`: the same value as `LOFT_INTAKE_SECRET`
+  in Paper Heron's and Loft's Vercel settings (at least 32 characters). Without it nothing is sent.
+- Optional repo variable `PAPER_HERON_URL` (default `https://paper-heron.vercel.app`).
+- The hand-over is `POST /api/intake/jobs` with the job's fingerprint, title, company, link and
+  whatever ad text the pigeon read. Paper Heron ignores a fingerprint it already has.
+- If Paper Heron can't take a job (asleep, busy, not set up yet), the job waits in the loft's notes
+  (`heron_waiting`) and is tried again next run. The loft is only read for that when
+  `health.json` says something is waiting, so it adds no database wake-ups.
+- `health.json` shows `heron` (`ok`, `denied` = secrets don't match, `closed` = Paper Heron has no
+  secret yet, `busy`, `down`) and `heron_waiting`. Logs show counts only, never titles or the secret.

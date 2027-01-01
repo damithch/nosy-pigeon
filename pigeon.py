@@ -41,6 +41,7 @@ import feedparser
 import requests
 
 from loft import Loft
+import heron
 import oracle
 
 ROOT = Path(__file__).resolve().parent
@@ -1415,6 +1416,21 @@ def push_wrap_up():
     print(f"push: {len(_EARS_HEARD['ok'])} phone(s) reached, {len(_EARS_HEARD['gone'])} gone")
 
 
+def hand_to_heron(payloads):
+    """Queue this run's alerts at Paper Heron (CV + cover letter) and note how it went in health.json."""
+    h = load_json(HEALTH_PATH, {})
+    try:
+        state, waiting = heron.hand_over([p for p in payloads if p], lambda: Loft.open(os.getenv("PIGEON_DB_URL")),
+                                         waiting_before=int(h.get("heron_waiting") or 0))
+    except Exception as exc:   # never let the CV hand-over break the alerts
+        print(f"heron: skipped ({type(exc).__name__})", file=sys.stderr)
+        return
+    if state == "off" and "heron" not in h:
+        return   # not switched on: leave health.json as it was
+    h["heron"], h["heron_waiting"] = state, waiting
+    HEALTH_PATH.write_text(json.dumps(h, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+
+
 # ---------- main ----------
 
 def main():
@@ -1552,6 +1568,7 @@ def main():
     items.sort(key=lambda x: x["published"] or datetime.min.replace(tzinfo=timezone.utc))
     sent, matched, fresh_posts, repeats = 0, 0, 0, 0
     maybes = []
+    to_heron = []   # alerts that went out, for Paper Heron's CV queue
     told = None   # same-post key -> (windows it came from, when first sent); fetched only if something matches
 
     def already_told(item):
@@ -1615,6 +1632,7 @@ def main():
             sent += 1
             item["_cooed"] = datetime.now(timezone.utc)
             time.sleep(1)
+            to_heron.append(heron.payload(item, strip_html(item.get("body"))))
         # if every channel failed, leave it unseen so the next run retries
 
     # second opinion on the ones the keywords weren't sure about (clear matches above went out already)
@@ -1638,6 +1656,7 @@ def main():
             sent += 1
             item["_cooed"] = datetime.now(timezone.utc)
             time.sleep(1)
+            to_heron.append(heron.payload(item, strip_html(item.get("body"))))
     if repeats:
         print(f"repeats: {repeats} kept quiet")
     if opinions:
@@ -1663,6 +1682,8 @@ def main():
         print(f"{notes} health note(s)")
     remember(items)
     push_wrap_up()
+    if not args.seed:
+        hand_to_heron(to_heron)
     if opinions:
         loft = Loft.open(os.getenv("PIGEON_DB_URL"))
         if loft:
