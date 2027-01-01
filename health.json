@@ -15,13 +15,15 @@
    "sent": 2
   },
   "2027-01-01": {
-   "checks": 1117,
+   "checks": 1129,
    "errors": 61,
-   "new": 9,
-   "runs": 130,
+   "new": 10,
+   "runs": 131,
    "sent": 1
   }
  },
+ "heron": "ok",
+ "heron_waiting": 0,
  "loft": "ok",
  "reported": "2026-12-31",
  "src": {
