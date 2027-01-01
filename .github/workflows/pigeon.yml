@@ -68,6 +68,8 @@ jobs:
           WHATSAPP_PHONE: ${{ secrets.WHATSAPP_PHONE }}
           WHATSAPP_APIKEY: ${{ secrets.WHATSAPP_APIKEY }}
           EXPO_ACCESS_TOKEN: ${{ secrets.EXPO_ACCESS_TOKEN }}   # optional, only if push security is on in Expo
+          LOFT_INTAKE_SECRET: ${{ secrets.LOFT_INTAKE_SECRET }}   # optional: queue each alert at Paper Heron for a CV + letter
+          PAPER_HERON_URL: ${{ vars.PAPER_HERON_URL }}            # optional, defaults to https://paper-heron.vercel.app
         run: python pigeon.py ${{ inputs.roll_call && '--roll-call' || '' }} ${{ inputs.test_coo && '--test-coo' || '' }} ${{ inputs.knock && format('--knock {0}', inputs.knock) || '' }} ${{ inputs.health_check && '--health-check' || '' }} ${{ inputs.try_windows && '--try-windows' || '' }} ${{ inputs.webhook && format('--webhook {0}', inputs.webhook) || '' }}
 
       - name: Save what the pigeon saw
