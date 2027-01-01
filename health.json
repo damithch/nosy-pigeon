@@ -15,10 +15,10 @@
    "sent": 2
   },
   "2027-01-01": {
-   "checks": 1239,
-   "errors": 63,
+   "checks": 1248,
+   "errors": 64,
    "new": 11,
-   "runs": 144,
+   "runs": 145,
    "sent": 2
   }
  },
@@ -173,7 +173,11 @@
   "a0dc2fff9bc7b7f7d4cb": {
    "ok": "2027-01-01"
   },
-  "a791293e3c57af37bf89": {},
+  "a791293e3c57af37bf89": {
+   "f": 1,
+   "since": "Fri 01 Jan, 04:56 PM",
+   "why": "ConnectTimeout"
+  },
   "a8dd28897698ac28ce80": {
    "ok": "2027-01-01"
   },
