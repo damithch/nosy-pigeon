@@ -15,10 +15,10 @@
    "sent": 2
   },
   "2027-01-01": {
-   "checks": 657,
+   "checks": 665,
    "errors": 50,
-   "new": 1,
-   "runs": 77,
+   "new": 2,
+   "runs": 78,
    "sent": 0
   }
  },
